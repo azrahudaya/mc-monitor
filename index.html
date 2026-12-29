@@ -128,9 +128,10 @@
   </footer>
 </div>
 
+<script src="config.js"></script>
 <script>
 const API = "https://fundraise-api-8597292499bf.herokuapp.com/api/v1/monitor/public";
-const KEY = "[REDACTED_API_KEY]";
+const KEY = window.MC_API_KEY || "";
 const LAYANAN = [
   { kunci: "minecraft", nama: "Server Minecraft", alamat: "jiwalaknat.azrahudaya.me" },
   { kunci: "backend", nama: "API backend", alamat: "fundraise-api.herokuapp.com" },
