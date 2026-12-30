@@ -104,7 +104,7 @@
       <div>
         <h1>Status server</h1>
         <div class="identitas">jiwalaknat.azrahudaya.me</div>
-        <div class="keterangan">Server Minecraft dan API yang dipakai untuk melayaninya. Diperiksa otomatis tiap 10 menit oleh pemantau di Heroku.</div>
+        <div class="keterangan">Server Minecraft dan situs yang dipakai untuk melayaninya. Data status diambil dari endpoint pemantau bila sudah diatur.</div>
       </div>
       <div class="keadaan" id="keadaan"><span class="titik"></span><span id="keadaanTeks">memuat</span></div>
     </div>
@@ -130,11 +130,11 @@
 
 <script src="config.js"></script>
 <script>
-const API = "https://fundraise-api-8597292499bf.herokuapp.com/api/v1/monitor/public";
+const API = window.MC_API_URL || "";
 const KEY = window.MC_API_KEY || "";
 const LAYANAN = [
   { kunci: "minecraft", nama: "Server Minecraft", alamat: "jiwalaknat.azrahudaya.me" },
-  { kunci: "backend", nama: "API backend", alamat: "fundraise-api.herokuapp.com" },
+  { kunci: "website", nama: "Situs Fundraise", alamat: "fundraise.id" },
 ];
 
 const jam = (iso, denganTahun) => {
@@ -180,8 +180,8 @@ function tampilkanGalat(pesan) {
   document.getElementById("isi").innerHTML = `
     <div class="galat">
       <b>Data status tidak bisa diambil.</b>
-      <p>${pesan} Pemantau ada di Heroku, jadi ini bisa berarti Heroku sedang tumbang atau koneksi kamu yang terganggu, bukan berarti kedua layanan mati.</p>
-      <p>Periksa langsung: <code>${API}</code></p>
+      <p>${pesan} Ini bisa berarti endpoint pemantau sedang tidak bisa diakses, bukan berarti layanan mati.</p>
+      <p>Periksa endpoint: <code>${API}</code></p>
       <button type="button" id="cobaLagi">Coba ambil data lagi</button>
     </div>`;
   document.getElementById("cobaLagi").addEventListener("click", muat);
@@ -189,7 +189,21 @@ function tampilkanGalat(pesan) {
   document.getElementById("keadaanTeks").textContent = "tidak diketahui";
 }
 
+function tampilkanBelumTerhubung() {
+  document.getElementById("daftar").innerHTML = LAYANAN
+    .map((l) => gambar(l, null, null)).join("");
+  const keadaan = document.getElementById("keadaan");
+  keadaan.dataset.keadaan = "sebagian";
+  document.getElementById("keadaanTeks").textContent = "belum terhubung";
+  document.getElementById("bagianRiwayat").hidden = true;
+  document.getElementById("capWaktu").textContent = "Endpoint pemantau belum diatur";
+  document.getElementById("memuat").textContent = "Tampilan statis. Isi MC_API_URL di config.js kalau endpoint pemantau sudah siap.";
+  document.getElementById("tombolMuat").hidden = true;
+}
+
 async function muat() {
+  if (!API) { tampilkanBelumTerhubung(); return; }
+  document.getElementById("tombolMuat").hidden = false;
   document.getElementById("memuat").textContent = "Mengambil data dari API pemantau.";
   try {
     const r = await fetch(API, { headers: { "x-api-key": KEY }, cache: "no-store" });
